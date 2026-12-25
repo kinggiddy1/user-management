@@ -1,6 +1,7 @@
 package com.thefocalmedia.userApplication.Service;
 
 import java.time.Instant;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -13,14 +14,14 @@ import com.thefocalmedia.userApplication.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 
 @Service
-@RequiredArgsConstructor // Lombok writes the constructor
+@RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository users;
     private final PasswordEncoder passwords;
     private final JwtEncoder jwt;
 
-    public void register(AuthRequest request) {
+    public Map<String, Object> register(AuthRequest request) {
         String email = request.email().toLowerCase();
         if (users.findByEmail(email).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
@@ -28,7 +29,10 @@ public class UserService {
         User user = new User();
         user.setEmail(email);
         user.setPassword(passwords.encode(request.password()));
-        users.save(user);
+        User saved = users.save(user);
+
+        // Only safe values, never the password
+        return Map.of("id", saved.getPublicId(), "email", saved.getEmail());
     }
 
     // Returns a token that lasts 1 hour
@@ -39,8 +43,9 @@ public class UserService {
                         HttpStatus.UNAUTHORIZED, "Invalid email or password"));
 
         Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .subject(user.getEmail())
+            JwtClaimsSet claims = JwtClaimsSet.builder()
+                .subject(user.getPublicId().toString())   // the GUID as "sub"
+                .claim("email", user.getEmail())          // extra data
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(3600))
                 .build();

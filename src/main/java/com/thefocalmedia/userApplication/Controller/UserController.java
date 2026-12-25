@@ -17,9 +17,8 @@ public class UserController {
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, String> register(@Valid @RequestBody AuthRequest request) {
-        service.register(request);
-        return Map.of("message", "User registered");
+    public Map<String, Object> register(@Valid @RequestBody AuthRequest request) {
+        return service.register(request);
     }
 
     @PostMapping("/login")
@@ -27,4 +26,3 @@ public class UserController {
         return Map.of("token", service.login(request));
     }
 }
-
