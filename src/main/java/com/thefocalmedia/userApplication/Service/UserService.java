@@ -2,6 +2,7 @@ package com.thefocalmedia.userApplication.Service;
 
 import java.time.Instant;
 import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -13,6 +14,8 @@ import com.thefocalmedia.userApplication.Dto.RegisterRequest;
 import com.thefocalmedia.userApplication.Model.User;
 import com.thefocalmedia.userApplication.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import java.util.LinkedHashMap;
+import org.springframework.data.domain.Sort;
 import java.util.List;
 
 
@@ -57,13 +60,17 @@ public class UserService {
         return jwt.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
-        // All users, without their passwords
+            // All users, without their passwords
         public List<Map<String, Object>> list() {
-            return users.findAll().stream()
-                    .map(u -> Map.<String, Object>of(
-                            "id", u.getPublicId(),
-                            "email", u.getEmail(),
-                            "name", u.getName()))
-                    .toList();
+        return users.findAll(Sort.by("id")).stream()
+                .map(u -> {
+                    Map<String, Object> row = new LinkedHashMap<>(); // keeps order
+                    row.put("id", u.getId());
+                    row.put("name", u.getName());
+                    row.put("email", u.getEmail());
+                    row.put("createdAt", u.getCreatedAt());
+                    return row;
+                })
+                .toList();
     }
 }
