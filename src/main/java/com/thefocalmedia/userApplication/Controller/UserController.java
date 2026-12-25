@@ -7,9 +7,12 @@ import org.springframework.web.bind.annotation.*;
 import com.thefocalmedia.userApplication.Dto.AuthRequest;
 import com.thefocalmedia.userApplication.Service.UserService;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
+
+
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/v1")
 @RequiredArgsConstructor
 public class UserController {
 
@@ -24,5 +27,11 @@ public class UserController {
     @PostMapping("/login")
     public Map<String, String> login(@Valid @RequestBody AuthRequest request) {
         return Map.of("token", service.login(request));
+    }
+
+    // GET /v1/users
+    @GetMapping("/users")
+    public List<Map<String, Object>> list() {
+        return service.list();
     }
 }

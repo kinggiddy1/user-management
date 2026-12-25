@@ -12,6 +12,8 @@ import com.thefocalmedia.userApplication.Dto.AuthRequest;
 import com.thefocalmedia.userApplication.Model.User;
 import com.thefocalmedia.userApplication.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -52,4 +54,13 @@ public class UserService {
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return jwt.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
+
+    // All users, without their passwords
+    public List<Map<String, Object>> list() {
+        return users.findAll().stream()
+                .map(u -> Map.<String, Object>of(
+                        "id", u.getPublicId(),
+                        "email", u.getEmail()))
+                .toList();
+}
 }
