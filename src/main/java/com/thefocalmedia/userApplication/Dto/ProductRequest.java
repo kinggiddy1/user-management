@@ -9,7 +9,7 @@ public record ProductRequest(
         @Size(min = 3, max = 100, message = "Name must be 3 to 100 characters")
         String name,
 
-        // Optional, but limited in length (add @NotBlank to require it)
+        // Optional, but limited in length
         @Size(max = 255, message = "Description is too long")
         String description,
 
