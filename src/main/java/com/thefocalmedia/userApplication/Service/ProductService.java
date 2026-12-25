@@ -38,6 +38,7 @@ public class ProductService {
 
     private Product save(Product product, ProductRequest request) {
         product.setName(request.name());
+        product.setDescription(request.description());
         product.setPrice(request.price());
         return products.save(product);
     }
