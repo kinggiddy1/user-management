@@ -28,6 +28,10 @@ public class User {
     @Column(nullable = false, unique = true)
     private String email;
 
+    // names
+     @Column(nullable = false)
+    private String name;
+
     // Hashed, never plain text
     @Column(nullable = false)
     private String password;

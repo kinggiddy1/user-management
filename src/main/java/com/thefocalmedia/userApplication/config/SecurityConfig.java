@@ -26,7 +26,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/v1/register", "/v1/login", "/v1/users", "/error").permitAll()
+                        .requestMatchers("/v1/register", "/v1/login", "/error").permitAll()
                         .anyRequest().authenticated())
                 // Reads "Authorization: Bearer <token>"
                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))

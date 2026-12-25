@@ -9,6 +9,7 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import com.thefocalmedia.userApplication.Dto.AuthRequest;
+import com.thefocalmedia.userApplication.Dto.RegisterRequest;
 import com.thefocalmedia.userApplication.Model.User;
 import com.thefocalmedia.userApplication.Repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,18 +24,19 @@ public class UserService {
     private final PasswordEncoder passwords;
     private final JwtEncoder jwt;
 
-    public Map<String, Object> register(AuthRequest request) {
+       public Map<String, Object> register(RegisterRequest request) { // changed
         String email = request.email().toLowerCase();
         if (users.findByEmail(email).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
         }
         User user = new User();
+        user.setName(request.name()); // new
         user.setEmail(email);
         user.setPassword(passwords.encode(request.password()));
         User saved = users.save(user);
 
         // Only safe values, never the password
-        return Map.of("id", saved.getPublicId(), "email", saved.getEmail());
+        return Map.of("id", saved.getPublicId(), "name", saved.getName(), "email", saved.getEmail());
     }
 
     // Returns a token that lasts 1 hour
@@ -55,12 +57,13 @@ public class UserService {
         return jwt.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
-    // All users, without their passwords
-    public List<Map<String, Object>> list() {
-        return users.findAll().stream()
-                .map(u -> Map.<String, Object>of(
-                        "id", u.getPublicId(),
-                        "email", u.getEmail()))
-                .toList();
-}
+        // All users, without their passwords
+        public List<Map<String, Object>> list() {
+            return users.findAll().stream()
+                    .map(u -> Map.<String, Object>of(
+                            "id", u.getPublicId(),
+                            "email", u.getEmail(),
+                            "name", u.getName()))
+                    .toList();
+    }
 }

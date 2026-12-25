@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import com.thefocalmedia.userApplication.Dto.AuthRequest;
+import com.thefocalmedia.userApplication.Dto.RegisterRequest;
 import com.thefocalmedia.userApplication.Service.UserService;
 import lombok.RequiredArgsConstructor;
 import java.util.List;
@@ -18,9 +19,9 @@ public class UserController {
 
     private final UserService service;
 
-    @PostMapping("/register")
+       @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public Map<String, Object> register(@Valid @RequestBody AuthRequest request) {
+    public Map<String, Object> register(@Valid @RequestBody RegisterRequest request) {
         return service.register(request);
     }
 
