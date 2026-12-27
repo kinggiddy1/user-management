@@ -60,9 +60,9 @@ public class UserService {
         return jwt.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
-            // All users, without their passwords
+            // All users
         public List<Map<String, Object>> list() {
-        return users.findAll(Sort.by("id")).stream()
+            return users.findAll(Sort.by(User::getId)).stream()
                 .map(u -> {
                     Map<String, Object> row = new LinkedHashMap<>(); // keeps order
                     row.put("id", u.getId());
